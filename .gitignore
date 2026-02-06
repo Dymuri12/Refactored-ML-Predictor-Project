@@ -1,0 +1,10 @@
+.venv
+venv/
+.env
+*/__pycache__
+/cache/*
+.DS_Store
+~$*.xlsx
+~$*.pptx
+# but DO NOT ignore this file
+!data/Sep 2025 through March 2026 Deep Dive Repository THD.xlsx

@@ -1,0 +1,14 @@
+# Install necessary libraries within the Jupyter Notebook environment
+xgboost
+# Pandas for data manipulation
+pandas
+# Scikit-learn for machine learning algorithms and utilities
+scikit-learn
+# Matplorlib and seaborn installtion for visualizations
+matplotlib
+Seaborn
+# Install pyyaml to be able to query constants from configs module
+pyyaml
+shap
+regex
+openpyxl 

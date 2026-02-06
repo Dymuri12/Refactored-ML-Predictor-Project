@@ -1,0 +1,245 @@
+
+# Configs for ML predictor 
+
+# --- MODEL PARAMETERS ---
+MODEL_CONFIG:
+  # Vocabulary Size: How many top words to keep (e.g., 1500 = top 1500 words)
+  # Lower = faster but might miss details. Higher = smarter but slower.
+  MAX_FEATURES: 3000
+
+  # Number of Trees: How many decision trees XGBoost builds.
+  # 200-300 is usually the sweet spot for this data size.
+  N_ESTIMATORS: 300
+
+  # Class Weight Strategy: 
+  # "balanced" = Automatically boost rare classes (Recommended).
+  # "none" = Treat all classes equally (Bad for rare errors).
+  CLASS_WEIGHT_MODE: "balanced"
+
+  # Safety Caps (Optional):
+  # If a class is extremely rare, "balanced" might give it a weight of 500x.
+  # This caps it at 10x to prevent the model from going crazy on outliers.
+  MIN_WEIGHT: 0.5
+  MAX_WEIGHT: 10.0
+
+
+# Data oaths
+TRAINING_DATA_PATH: "C:\\Users\\murilloa\\OneDrive - Hewlett Packard Enterprise\\Documents\\Reports\\Deep Dives\\Notebooks\\Refactored ML Predictor Project\\data\\Sep 2025 through March 2026 Deep Dive Repository THD.xlsx"
+
+UNSEEN_DATA_PATH:  "C:\\Users\\murilloa\\Downloads\\sn_customerservice_case (44).xlsx"
+
+PREDICTIONS_OUTPUT_PATH: "C:\\Users\\murilloa\\Downloads\\Deep Dive Last Days.xlsx"
+
+# Global thresholds
+LOW_UPTIME_THRESHOLD_MINUTES: 1440 
+
+# Network topology and switches
+TOPOLOGY_ORDER:
+  - MDF
+  - IDF-A
+  - IDF-B
+  - IDF-C
+  - IDF-D
+
+# Network commands to seach within the raw work notes
+COMMAND_GROUPS:
+  vsf_outputs:
+    - "^show\\s+vsf"
+  psu_mcu_outputs:
+    - "diag\\s+show\\s+power-supply\\s+mcu-eeprom"
+    - "power-supply.*mcu-eeprom"
+  poe_logs:
+    - "show\\s+logging.*power"
+    - "show\\s+logging.*inc\\s+power"
+  temperature_outputs:
+    - "show\\s+environment\\s+temperature"  
+
+# Removes small words without meaning
+NO_NEEDED_PATTERNS:
+  - "thd"
+  - "st\\d+"        # Matches st1234
+  - "c\\d+"         # Matches c29
+  - "ap\\d+"        # Matches ap06
+  - "request"
+  - "site"
+  - "aruba"
+  - "yes"
+  - "am"
+  - "pm"
+  - "00"    
+
+# Values to treat as Null/Empty
+NA_VALUES:
+  - "n/a"
+  - "na"
+  - "n.a."
+  - "n.a"
+  - "none"
+  - "not applicable"
+  - "n a"
+  - "nan"
+  - "yes"
+
+# Action mapping for normalization
+ACTION_SYNONYMS:
+  "network validated": "network_validated"
+  "no ongoing issues observed in uxi dashboard": "no_ongoing_issues_observed_in_uxi_dashboard"
+  "info provided": "info_provided"
+  "circuit repaired": "circuit_repaired"
+  "cabling repaired": "cabling_repaired"
+  "cabling replaced": "cabling_replaced"
+  "service platform restored": "service_platform_restored"
+  "ap replaced": "ap_replaced"
+  "replaced switch": "replaced_switch"
+
+# Patterns to strip from text before processing
+TEMPLATE_PATTERNS:
+  - "naas"
+  - "\\*+"
+  - "time\\s+tech\\s+release:\\s*(.+?)(?:\\n|$)"
+  - "start\\s+resolution\\s+information(?:-\\s*v?\\d+)?(?:\\s*template)?"
+  - "end\\s+resolution\\s+information(?:-\\s*v?\\d+)?(?:\\s*template)?"
+  - "resolution\\s+notes"
+  - "external\\s+vendor\\s+engaged:\\s*"
+  - "what\\s+was\\s+done\\s+to\\s+resolve\\s+this\\s+incident\\??:?:?\\s*"
+  - "time\\s+tech\\s+release:\\s*"
+
+# --- STOP WORDS ---
+# Domain-specific words to ignore during Vectorization/TF-IDF
+CUSTOM_STOP_WORDS:
+  - "thd"
+  - "yes"  
+  - "no"
+  - "pm"  
+  - "am"
+  - "msm"    
+  - "issue"
+  - "request"
+  - "site"
+  - "hold"
+  - "check"
+  - "status"
+  - "home"
+  - "new"
+  - "update"
+  - "ticket"
+  - "work"
+  - "team"
+  # Note: Standard words like 'the', 'is', 'no' are handled by the library automatically
+
+# Regex for speed extraction
+SPEED_PATTERN: "(\\d+(?:\\.\\d+)?)\\s*(g|m)?\\s*?bps"
+
+# --- EXTRACTION PATTERNS ---
+# specific regexes used to pull data out of text fields
+EXTRACTION_PATTERNS:
+  VENDOR_ENGAGED: "external\\s+vendor\\s+engaged:\\s*(yes|no)\\b\\s*(?:\\(([^)]*)\\))?"
+  # Captures the resolution description, stopping at 'time tech release' or end of string
+  ACTION_TAKEN: "what\\s+was\\s+done\\s+to\\s+resolve\\s+this\\s+incident\\??:?:?\\s*(.+?)(?:(?:time\\s+tech\\s+release:)|$)"
+  UPTIME_PARSER: "(\\d+)\\s+(weeks?|days?|hours?|minutes?)"
+
+# Binary Feature Flags
+KEYWORD_LIST:
+  # Hardware
+  - "ap"
+  - "access point"
+  - "switch"
+  - "router"
+  - "gateway"
+  - "firewall"
+  - "controller"
+  - "virtual controller"
+  - "modem"
+  - "nid"
+  - "edgeconnect"
+  - "orchestrator"
+  - "sensor"
+  - "uxi"
+  - "ups"
+  - "pdu"
+  - "cabinet"
+  - "rack"
+  # Connectivity
+  - "wifi"
+  - "wireless"
+  - "wired"
+  - "ethernet"
+  - "lan"
+  - "wan"
+  - "sdwan"
+  - "mpls"
+  - "lte"
+  - "5g"
+  - "broadband"
+  - "vsat"
+  - "starlink"
+  - "metro"
+  - "circuit"
+  - "link"
+  - "vpn"
+  - "tunnel"
+  - "ipsec"
+  - "bgp"
+  - "ospf"
+  # Software
+  - "clearpass"
+  - "cppm"
+  - "aruba"
+  - "silverpeak"
+  - "dhcp"
+  - "dns"
+  - "radius"
+  - "tacacs"
+  - "snmp"
+  - "ntp"
+  - "firmware"
+  - "license"
+  - "certificate"
+  # Symptoms
+  - "offline"
+  - "down"
+  - "unreachable"
+  - "loss"
+  - "latency"
+  - "flap"
+  - "bounce"
+  - "reboot"
+  - "crash"
+  - "loop"
+  - "authentication"
+  - "auth"
+  - "timeout"
+  - "slow"
+  - "degraded"
+  - "power"
+  - "outage"
+  - "damage"
+  - "cable"
+  - "fiber"
+
+# Override Flags (Complex Concepts)
+OVERRIDE_FLAGS:
+  ENV_POWER:
+    - "power\\s+outage"
+    - "utility"
+    - "breaker"
+    - "storm"
+    - "weather"
+    - "commercial\\s+power"
+    - "electrical"
+    - "fluctuation"
+    - "brown\\s?out"
+    - "power\\s+failure"
+    - "circuit"
+    - "restored"
+  PHYSICAL:
+    - "cable"
+    - "cabling"
+    - "patch\\s?cord"
+    - "fiber\\s+cut"
+    - "kinked"
+    - "damaged"
+    - "cut"
+    - "unplugged"
+    - "loose"
+    - "reseat"
